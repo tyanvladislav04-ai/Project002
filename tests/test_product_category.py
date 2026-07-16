@@ -17,16 +17,14 @@ def test_init_1(product_1):
 @pytest.fixture
 def category_1():
     product = Product(
-        name="Samsung Galaxy S23 Ultra",
-        description="256GB, Серый цвет, 200MP камера",
-        price=180000.0,
-        quantity=5
+        name="Samsung Galaxy S23 Ultra", description="256GB, Серый цвет, 200MP камера", price=180000.0, quantity=5
     )
     return Category(
         "Смартфоны",
         "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни",
-        [product]
+        [product],
     )
+
 
 def test_products_format_single_item(category_1, product_1):
     expected = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n"
@@ -79,5 +77,3 @@ def test_count_one_category_and_products():
 
     assert cat.category_count == 1
     assert cat.product_count == 2
-
-

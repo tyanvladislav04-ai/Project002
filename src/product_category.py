@@ -26,14 +26,9 @@ class Product:
             print("Цена не должна быть нулевая или отрицательная")
 
     @classmethod
-    def new_product(cls, data: dict) -> 'Product':
+    def new_product(cls, data: dict) -> "Product":
         """Класс-метод для создания экземпляра Product из словаря"""
-        return cls(
-            name=data['name'],
-            description=data['description'],
-            price=data['price'],
-            quantity=data['quantity']
-        )
+        return cls(name=data["name"], description=data["description"], price=data["price"], quantity=data["quantity"])
 
 
 class Category:
