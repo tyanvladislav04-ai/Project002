@@ -16,11 +16,30 @@ def test_init_1(product_1):
 
 @pytest.fixture
 def category_1():
+    product = Product(
+        name="Samsung Galaxy S23 Ultra",
+        description="256GB, Серый цвет, 200MP камера",
+        price=180000.0,
+        quantity=5
+    )
     return Category(
         "Смартфоны",
         "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни",
-        ["Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5],
+        [product]
     )
+
+def test_products_format_single_item(category_1, product_1):
+    expected = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n"
+    assert category_1.products == expected
+
+
+def test_successive_price_updates(product_1):
+    initial_price = product_1.price
+    product_1.price = -100
+    assert product_1.price == initial_price
+    new_valid_price = 1500.75
+    product_1.price = new_valid_price
+    assert product_1.price == new_valid_price
 
 
 def test_init_2(category_1):
@@ -29,7 +48,8 @@ def test_init_2(category_1):
         category_1.description
         == "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни"
     )
-    assert category_1.products == ["Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5]
+    expected_output = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n"
+    assert category_1.products == expected_output
 
 
 @pytest.fixture(autouse=True)
