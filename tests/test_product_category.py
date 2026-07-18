@@ -1,5 +1,5 @@
 import pytest
-from src.product_category import Product, Category
+from src.product_category import Product, Category, Smartphone, LawnGrass
 
 
 @pytest.fixture
@@ -134,3 +134,90 @@ def test_str_format_with_float_price(product_with_float_price):
     expected = "Xiaomi Redmi Note 11, 1500 руб. Остаток: 20 шт."
 
     assert result == expected
+
+
+@pytest.fixture
+def empty_category():
+    return Category("TestCat", "Description", [])
+
+
+@pytest.fixture
+def base_product():
+    return Product("Книга", "Хорошая книга", 500, 10)
+
+
+@pytest.fixture
+def smartphone():
+    return Smartphone(
+        name="Iphone 15",
+        description="512GB, Gray space",
+        price=120000,
+        quantity=5,
+        efficiency=1500000,
+        model="15",
+        memory=256,
+        color="черный",
+    )
+
+
+@pytest.fixture
+def lawn_grass():
+    return LawnGrass(
+        name="Газонная трава",
+        description="Элитная трава для газона",
+        price=2000,
+        quantity=20,
+        country="Россия",
+        germination_period="7 дней",
+        color="ярко-зеленый",
+    )
+
+
+def test_add_smartphone_to_category(empty_category, smartphone):
+    empty_category.add_product(smartphone)
+
+    products_str = empty_category.products
+    lines = products_str.splitlines()
+
+    assert len(lines) == 1
+    assert "Iphone 15" in products_str
+    assert "120000" in products_str
+
+
+def test_add_lawn_grass_to_category(empty_category, lawn_grass):
+    empty_category.add_product(lawn_grass)
+
+    products_str = empty_category.products
+    lines = products_str.splitlines()
+
+    assert len(lines) == 1
+    assert "Газонная трава" in products_str
+    assert "2000" in products_str
+
+
+def test_category_can_hold_mixed_types(empty_category, base_product, smartphone, lawn_grass):
+    empty_category.add_product(base_product)
+    empty_category.add_product(smartphone)
+    empty_category.add_product(lawn_grass)
+
+    lines = empty_category.products.splitlines()
+    assert len(lines) == 3
+
+    assert any("Книга" in line for line in lines)
+    assert any("Iphone 15" in line for line in lines)
+    assert any("Газонная трава" in line for line in lines)
+
+
+def test_same_type_addition_works(smartphone):
+    s2 = Smartphone("Samsung S24", "", 80000, 3, 0.0, "S9", 128, "белый")
+    result = smartphone + s2
+    expected = (120000 * 5) + (80000 * 3)
+    assert result == expected
+
+
+def test_different_type_addition_fails(smartphone, lawn_grass):
+    with pytest.raises(TypeError) as exc_info:
+        _ = smartphone + lawn_grass
+
+    msg = str(exc_info.value)
+    assert "Нельзя складывать товары разных типов" in msg

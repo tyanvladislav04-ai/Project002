@@ -34,15 +34,66 @@ class Product:
         """Строковое представление продукта"""
         return f"{self.name}, {self.price:.0f} руб. Остаток: {self.quantity} шт."
 
+    def _cost(self) -> float:
+        """Вспомогательный метод для расчета стоимости конкретного товара (цена * кол-во)"""
+        return self.price * self.quantity
+
     def __add__(self, other: "Product") -> float:
         """Реализует операцию сложения двух товаров"""
         if not isinstance(other, Product):
             return NotImplemented
+        if type(self) is not type(other):
+            raise TypeError(
+                f"Нельзя складывать товары разных типов: '{type(self).__name__}' и '{type(other).__name__}'. "
+                f"Складывать можно только товары одной категории."
+            )
 
-        cost_self = self.price * self.quantity
-        cost_other = other.price * other.quantity
+        cost_self = self._cost()
+        cost_other = other._cost()
 
         return cost_self + cost_other
+
+
+class Smartphone(Product):
+    """Класс для представления смартфона (наследник Product)"""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
+    ):
+
+        super().__init__(name, description, price, quantity)
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
+
+
+class LawnGrass(Product):
+    """Класс для представления газонной травы (наследник Product)"""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: int,
+        color: str,
+    ):
+
+        super().__init__(name, description, price, quantity)
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
 
 
 class Category:
@@ -63,7 +114,13 @@ class Category:
         Category.product_count += len(self.__products)
 
     def add_product(self, product: Product) -> None:
-        """Добавляет продукт в категорию."""
+        """Добавляет продукт в категорию"""
+        if not isinstance(product, Product):
+            raise TypeError(
+                f"Нельзя добавить объект типа '{type(product).__name__}' в категорию товаров. "
+                f"Разрешены только объекты класса Product и его наследники."
+            )
+
         self.__products.append(product)
         Category.product_count += 1
 
