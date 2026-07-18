@@ -27,7 +27,7 @@ def category_1():
 
 
 def test_products_format_single_item(category_1, product_1):
-    expected = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n"
+    expected = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт."
     assert category_1.products == expected
 
 
@@ -46,7 +46,7 @@ def test_init_2(category_1):
         category_1.description
         == "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни"
     )
-    expected_output = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n"
+    expected_output = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт."
     assert category_1.products == expected_output
 
 
@@ -77,3 +77,60 @@ def test_count_one_category_and_products():
 
     assert cat.category_count == 1
     assert cat.product_count == 2
+
+
+@pytest.fixture
+def product_a():
+    return Product("Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", price=100, quantity=10)
+
+
+@pytest.fixture
+def product_b():
+    return Product("Iphone 15", "512GB, Gray space", price=200, quantity=2)
+
+
+@pytest.fixture
+def product_c():
+    return Product("Xiaomi Redmi Note 11", "1024GB, Синий", price=50, quantity=5)
+
+
+@pytest.fixture
+def all_products(product_a, product_b, product_c) -> list[Product]:
+    return [product_a, product_b, product_c]
+
+
+def test_add_two_products(product_a, product_b):
+    result = product_a + product_b
+    expected = (100 * 10) + (200 * 2)
+    assert result == expected
+    assert isinstance(result, (int, float))
+
+
+def test_sum_list_of_products(all_products):
+    result = sum(p.price * p.quantity for p in all_products)
+    expected = 1650.0
+    assert result == expected
+
+
+@pytest.fixture
+def product_with_int_price():
+    return Product("Iphone 15", "512GB, Gray space", price=99900, quantity=5)
+
+
+@pytest.fixture
+def product_with_float_price():
+    return Product("Xiaomi Redmi Note 11", "1024GB, Синий", price=1499.99, quantity=20)
+
+
+def test_str_format_with_integer_price(product_with_int_price):
+    result = str(product_with_int_price)
+    expected = "Iphone 15, 99900 руб. Остаток: 5 шт."
+
+    assert result == expected
+
+
+def test_str_format_with_float_price(product_with_float_price):
+    result = str(product_with_float_price)
+    expected = "Xiaomi Redmi Note 11, 1500 руб. Остаток: 20 шт."
+
+    assert result == expected

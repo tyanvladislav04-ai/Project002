@@ -30,6 +30,20 @@ class Product:
         """Класс-метод для создания экземпляра Product из словаря"""
         return cls(name=data["name"], description=data["description"], price=data["price"], quantity=data["quantity"])
 
+    def __str__(self) -> str:
+        """Строковое представление продукта"""
+        return f"{self.name}, {self.price:.0f} руб. Остаток: {self.quantity} шт."
+
+    def __add__(self, other: "Product") -> float:
+        """Реализует операцию сложения двух товаров"""
+        if not isinstance(other, Product):
+            return NotImplemented
+
+        cost_self = self.price * self.quantity
+        cost_other = other.price * other.quantity
+
+        return cost_self + cost_other
+
 
 class Category:
     """Класс для представления категории товаров."""
@@ -55,9 +69,10 @@ class Category:
 
     @property
     def products(self) -> str:
-        """Геттер для доступа к приватному списку товаров."""
-        result = ""
-        for product in self.__products:
-            line = f"{product.name}, {product.price:.0f} руб. Остаток: {product.quantity} шт.\n"
-            result += line
-        return result
+        """Геттер для доступа к приватному списку товаров"""
+        return "\n".join(str(product) for product in self.__products)
+
+    def __str__(self) -> str:
+        """Строковое представление категории"""
+        total_quantity = sum(product.quantity for product in self.__products)
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
