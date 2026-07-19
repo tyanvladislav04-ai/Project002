@@ -42,7 +42,7 @@ class Product:
         """Реализует операцию сложения двух товаров"""
         if not isinstance(other, Product):
             return NotImplemented
-        if type(self) is not type(other):
+        if type(self) != type(other):
             raise TypeError(
                 f"Нельзя складывать товары разных типов: '{type(self).__name__}' и '{type(other).__name__}'. "
                 f"Складывать можно только товары одной категории."
@@ -86,7 +86,7 @@ class LawnGrass(Product):
         price: float,
         quantity: int,
         country: str,
-        germination_period: int,
+        germination_period: str,
         color: str,
     ):
 
