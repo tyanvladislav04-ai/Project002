@@ -19,6 +19,8 @@ class BaseProduct(ABC):
         self.name = name
         self.description = description
         self.__price = price
+        if quantity <= 0:
+            raise ValueError("Товар с нулевым количеством не может быть добавлен")
         self.quantity = quantity
 
     @property
@@ -157,3 +159,16 @@ class Category:
         """Строковое представление категории"""
         total_quantity = sum(product.quantity for product in self.__products)
         return f"{self.name}, количество продуктов: {total_quantity} шт."
+
+    def middle_price(self) -> float:
+        """Подсчитывает среднюю цену всех товаров в категории.
+        Если товаров нет, возвращает 0.0, чтобы избежать деления на ноль
+        """
+        try:
+            total_price = sum(product.price for product in self.__products)
+            avg = total_price / len(self.__products)
+            return avg
+
+        except ZeroDivisionError:
+            print("В категории нет товаров, средний ценник равен 0.")
+            return 0.0

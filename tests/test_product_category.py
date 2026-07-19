@@ -242,3 +242,31 @@ class TestAbstractBaseClass:
         new_p = Product.new_product(base_product_data)
         assert isinstance(new_p, Product)
         assert new_p.name == "Тестовый продукт"
+
+
+def test_product_creation_zero_quantity_raises_value_error():
+    with pytest.raises(ValueError, match="Товар с нулевым количеством не может быть добавлен"):
+        Product(name="Пустой товар", description="Нет в наличии", price=100.0, quantity=0)
+
+
+def test_average_price_with_items():
+    products = [
+        Product(name="Чайник", description="Обычный", price=2000.0, quantity=5),
+        Product(name="Кофеварка", description="Хорошая", price=5000.0, quantity=2),
+        Product(name="Тостер", description="Простой", price=3000.0, quantity=10),
+    ]
+
+    category = Category(name="Техника", description="Бытовая техника", products=products)
+
+    result = category.middle_price()
+
+    assert result
+
+
+def test_average_price_empty_category():
+    empty_products = []
+    category = Category(name="Пусто", description="Нет товаров", products=empty_products)
+
+    result = category.middle_price()
+
+    assert result == 0.0
