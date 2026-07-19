@@ -1,12 +1,21 @@
-class Product:
-    """Класс для представления товара"""
+from abc import ABC, abstractmethod
 
-    name: str
-    description: str
-    quantity: int
+
+class MixinLog:
+    """Миксин для логирования создания объекта через __repr__"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        print(repr(self))
+
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}('{self.name}', '{self.description}', '{self.price}', '{self.quantity}')"
+
+
+class BaseProduct(ABC):
+    """Абстрактный базовый класс для всех продуктов."""
 
     def __init__(self, name: str, description: str, price: float, quantity: int):
-        """Метод для инициализации экземпляра класса. Задаем значения атрибутам экземпляра."""
         self.name = name
         self.description = description
         self.__price = price
@@ -24,15 +33,6 @@ class Product:
             self.__price = new_price
         else:
             print("Цена не должна быть нулевая или отрицательная")
-
-    @classmethod
-    def new_product(cls, data: dict) -> "Product":
-        """Класс-метод для создания экземпляра Product из словаря"""
-        return cls(name=data["name"], description=data["description"], price=data["price"], quantity=data["quantity"])
-
-    def __str__(self) -> str:
-        """Строковое представление продукта"""
-        return f"{self.name}, {self.price:.0f} руб. Остаток: {self.quantity} шт."
 
     def _cost(self) -> float:
         """Вспомогательный метод для расчета стоимости конкретного товара (цена * кол-во)"""
@@ -52,6 +52,30 @@ class Product:
         cost_other = other._cost()
 
         return cost_self + cost_other
+
+    @abstractmethod
+    def __str__(self) -> str:
+        """Каждый конкретный продукт должен иметь свое строковое представление."""
+        pass
+
+    @classmethod
+    @abstractmethod
+    def new_product(cls, data: dict[str, any]) -> "BaseProduct":
+        """Метод для создания экземпляра из словаря. Должна быть реализована в наследниках."""
+        pass
+
+
+class Product(MixinLog, BaseProduct):
+    """Класс для представления товара"""
+
+    @classmethod
+    def new_product(cls, data: dict) -> "Product":
+        """Класс-метод для создания экземпляра Product из словаря"""
+        return cls(name=data["name"], description=data["description"], price=data["price"], quantity=data["quantity"])
+
+    def __str__(self) -> str:
+        """Строковое представление продукта"""
+        return f"{self.name}, {self.price:.0f} руб. Остаток: {self.quantity} шт."
 
 
 class Smartphone(Product):

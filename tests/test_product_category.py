@@ -1,5 +1,5 @@
 import pytest
-from src.product_category import Product, Category, Smartphone, LawnGrass
+from src.product_category import Product, Category, Smartphone, LawnGrass, BaseProduct, MixinLog
 
 
 @pytest.fixture
@@ -221,3 +221,24 @@ def test_different_type_addition_fails(smartphone, lawn_grass):
 
     msg = str(exc_info.value)
     assert "Нельзя складывать товары разных типов" in msg
+
+
+@pytest.fixture
+def base_product_data():
+    return {"name": "Тестовый продукт", "description": "Описание для теста", "price": 100.0, "quantity": 10}
+
+
+class TestAbstractBaseClass:
+    def test_cannot_instantiate_abstract_class(self):
+        with pytest.raises(TypeError):
+            BaseProduct()
+
+    def test_abstract_methods_implementation(self, base_product_data):
+        p = Product(**base_product_data)
+
+        assert isinstance(p.__str__(), str)
+        assert "100" in p.__str__()
+
+        new_p = Product.new_product(base_product_data)
+        assert isinstance(new_p, Product)
+        assert new_p.name == "Тестовый продукт"

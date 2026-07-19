@@ -28,7 +28,10 @@ pip install -r requirements.txt
 3. Для класса-наследника ```Smartphone``` определены следующие свойства name: str, description: str, price: float,
 quantity: int, efficiency: float, model: str, memory: int, color: str.
 4. Для класса-наследника ```LawnGrass``` определены следующие свойства: name: str, description: str, price: float,
-quantity: int, country: str, germination_period: int, color: str
+quantity: int, country: str, germination_period: int, color: str.
+5. Базовый обстрактный класс ```BaseProduct``` родительский для класса продуктов.
+6. Класс-миксин ```MixinLog``` при создании объекта, то есть при работе метода 
+__init__, печатает в консоль информацию о том, от какого класса и с какими параметрами был создан объект.
 
 ### Тесты:
 
